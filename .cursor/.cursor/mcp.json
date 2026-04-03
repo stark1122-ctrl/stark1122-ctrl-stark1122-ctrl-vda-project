@@ -1,0 +1,16 @@
+{
+    "mcpServers": {
+      "render": {
+        "url": "https://mcp.render.com/mcp",
+        "headers": {
+          "Authorization": "Bearer <rnd_WU5nYNekhMzEbuTAmNv1hOH9bXno>"
+        }
+      },
+      "render-local-proxy": {
+        "url": "http://127.0.0.1:8000/mcp",
+        "headers": {
+          "Authorization": "Bearer <rnd_WU5nYNekhMzEbuTAmNv1hOH9bXno>"
+        }
+      }
+    }
+  }

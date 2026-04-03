@@ -1,0 +1,279 @@
+openapi: 3.1.0
+info:
+  title: Api
+  version: 0.1.0
+  description: Virtual Data Analyst API
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: analysis
+    description: CSV data analysis operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /analyze:
+    post:
+      operationId: analyzeData
+      tags: [analysis]
+      summary: Analyze CSV data
+      description: Accepts a CSV file and returns structured insights including trends, anomalies, correlations, and recommendations
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+                  description: The CSV file to analyze
+              required:
+                - file
+      responses:
+        "200":
+          description: Analysis complete
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AnalysisResult"
+        "400":
+          description: Bad request (invalid file, empty data, etc.)
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+        "500":
+          description: Analysis failed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        details:
+          type: string
+      required:
+        - error
+    ColumnSummary:
+      type: object
+      properties:
+        name:
+          type: string
+        type:
+          type: string
+          enum: [numeric, categorical, datetime, boolean, unknown]
+        missing_count:
+          type: integer
+        missing_pct:
+          type: number
+        unique_count:
+          type: integer
+        sample_values:
+          type: array
+          items: {}
+        stats:
+          $ref: "#/components/schemas/ColumnStats"
+      required:
+        - name
+        - type
+        - missing_count
+        - missing_pct
+        - unique_count
+        - sample_values
+    ColumnStats:
+      type: object
+      properties:
+        min:
+          type: number
+        max:
+          type: number
+        mean:
+          type: number
+        median:
+          type: number
+        std_dev:
+          type: number
+        q1:
+          type: number
+        q3:
+          type: number
+      required: []
+    TrendInsight:
+      type: object
+      properties:
+        column:
+          type: string
+        direction:
+          type: string
+          enum: [increasing, decreasing, stable, volatile]
+        change_pct:
+          type: number
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [info, warning, critical]
+      required:
+        - column
+        - direction
+        - change_pct
+        - description
+        - severity
+    AnomalyInsight:
+      type: object
+      properties:
+        column:
+          type: string
+        row_index:
+          type: integer
+        value:
+          oneOf:
+            - type: number
+            - type: string
+        z_score:
+          type: number
+        description:
+          type: string
+        severity:
+          type: string
+          enum: [info, warning, critical]
+      required:
+        - column
+        - row_index
+        - value
+        - description
+        - severity
+    CorrelationInsight:
+      type: object
+      properties:
+        column_a:
+          type: string
+        column_b:
+          type: string
+        coefficient:
+          type: number
+        strength:
+          type: string
+          enum: [strong_positive, moderate_positive, weak, moderate_negative, strong_negative]
+        description:
+          type: string
+      required:
+        - column_a
+        - column_b
+        - coefficient
+        - strength
+        - description
+    Recommendation:
+      type: object
+      properties:
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: string
+          enum: [high, medium, low]
+        category:
+          type: string
+          enum: [data_quality, trend_action, anomaly_investigation, correlation_leverage, general]
+        related_columns:
+          type: array
+          items:
+            type: string
+      required:
+        - title
+        - description
+        - priority
+        - category
+        - related_columns
+    DatasetSummary:
+      type: object
+      properties:
+        row_count:
+          type: integer
+        column_count:
+          type: integer
+        numeric_columns:
+          type: integer
+        categorical_columns:
+          type: integer
+        datetime_columns:
+          type: integer
+        total_missing:
+          type: integer
+        missing_pct:
+          type: number
+        data_quality_score:
+          type: number
+          description: Score from 0-100 representing overall data quality
+      required:
+        - row_count
+        - column_count
+        - numeric_columns
+        - categorical_columns
+        - datetime_columns
+        - total_missing
+        - missing_pct
+        - data_quality_score
+    AnalysisResult:
+      type: object
+      properties:
+        dataset_summary:
+          $ref: "#/components/schemas/DatasetSummary"
+        columns:
+          type: array
+          items:
+            $ref: "#/components/schemas/ColumnSummary"
+        trends:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendInsight"
+        anomalies:
+          type: array
+          items:
+            $ref: "#/components/schemas/AnomalyInsight"
+        correlations:
+          type: array
+          items:
+            $ref: "#/components/schemas/CorrelationInsight"
+        recommendations:
+          type: array
+          items:
+            $ref: "#/components/schemas/Recommendation"
+        processing_time_ms:
+          type: integer
+      required:
+        - dataset_summary
+        - columns
+        - trends
+        - anomalies
+        - correlations
+        - recommendations
+        - processing_time_ms

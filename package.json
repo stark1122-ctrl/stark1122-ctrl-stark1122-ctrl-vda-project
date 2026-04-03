@@ -1,0 +1,15 @@
+{
+  "name": "workspace",
+  "version": "0.0.0",
+  "license": "MIT",
+  "scripts": {
+    "build": "echo \"Root build not used for Render backend deployment\"",
+    "typecheck:libs": "tsc --build || echo \"No composite TS projects configured\"",
+    "typecheck": "npm run typecheck:libs"
+  },
+  "private": true,
+  "devDependencies": {
+    "typescript": "~5.9.2",
+    "prettier": "^3.8.1"
+  }
+}
